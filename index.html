@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النظام</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1a33">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Tajawal:wght@400;700;900&display=swap');
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0e1a33 0%, #05070f 60%, #020308 100%);
+    color: #cfe8ff;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 14px 40px;
+  }
+  .header { text-align: center; margin-bottom: 16px; }
+  .sys-tag {
+    font-family: 'Orbitron', 'Consolas', monospace; font-weight: 900; letter-spacing: 2px;
+    font-size: 1.5rem; color: #7fd8ff; text-shadow: 0 0 10px rgba(100,200,255,0.7);
+  }
+  .sub-tag { color: #6b87ad; font-size: 0.78rem; margin-top: 4px; }
+
+  .panel {
+    width: 100%; max-width: 480px;
+    background: linear-gradient(160deg, rgba(20,35,60,0.85), rgba(8,14,28,0.9));
+    border: 1px solid rgba(100,190,255,0.35); border-radius: 12px; padding: 16px;
+    box-shadow: 0 0 20px rgba(60,140,220,0.15), inset 0 0 30px rgba(60,140,220,0.05);
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-family: 'Orbitron', 'Consolas', monospace; font-size: 0.9rem; color: #9fe0ff;
+    margin-bottom: 10px; border-bottom: 1px solid rgba(100,190,255,0.25); padding-bottom: 6px;
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin: 5px 0; font-size: 0.82rem; }
+  .dim { color: #7fa8d0; }
+  .dim-small { color: #7fa8d0; font-size: 0.68rem; }
+  .big-val { font-family: 'Orbitron', 'Consolas', monospace; color: #eaf6ff; font-weight: 700; font-size: 1.2rem; }
+  .small-val { font-family: 'Orbitron', 'Consolas', monospace; color: #eaf6ff; font-weight: 700; font-size: 0.85rem; }
+
+  .bar-track { width: 100%; height: 12px; border-radius: 6px; background: rgba(0,0,0,0.5); border: 1px solid rgba(100,190,255,0.3); overflow: hidden; margin: 4px 0 10px; }
+  .bar-fill-exp { height: 100%; background: linear-gradient(90deg,#7fd8ff,#2f8fd6); transition: width 0.35s; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .stat-chip { background: rgba(100,190,255,0.08); border: 1px solid rgba(100,190,255,0.25); border-radius: 8px; padding: 8px 4px; text-align: center; }
+  .stat-label { font-size: 0.65rem; font-weight: 700; font-family: 'Orbitron', 'Consolas', monospace; }
+  .stat-value { font-family: 'Orbitron', 'Consolas', monospace; font-size: 1.05rem; color: #eaf6ff; font-weight: 700; }
+
+  .quest-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;
+    background: rgba(100,190,255,0.06); border: 1px solid rgba(100,190,255,0.2);
+  }
+  .quest-name { font-weight: 700; font-size: 0.85rem; color: #eaf6ff; }
+
+  .btn {
+    background: linear-gradient(160deg,#1c4a7a,#0d2a4a); color: #cdeeff; border: 1px solid #6fd0ff;
+    padding: 6px 14px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
+  }
+  .btn-done { background: rgba(100,190,255,0.08); color: #7fa8d0; border: 1px solid rgba(100,190,255,0.25); padding: 6px 14px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+  .btn-remove { background: transparent; color: #ff8080; border: 1px solid rgba(255,100,100,0.3); padding: 6px 9px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
+  .btn-add {
+    width: 100%; margin-top: 4px; background: rgba(100,190,255,0.08); color: #9fe0ff;
+    border: 1px dashed rgba(100,190,255,0.4); padding: 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+  }
+  .btn-glow {
+    flex: 1; background: linear-gradient(160deg, #1c4a7a, #0d2a4a); color: #cdeeff;
+    border: 1px solid #6fd0ff; padding: 9px; border-radius: 8px; font-family: 'Orbitron', 'Consolas', monospace;
+    font-weight: 700; font-size: 0.8rem; cursor: pointer; box-shadow: 0 0 14px rgba(100,200,255,0.4);
+  }
+  .btn-cancel { flex: 1; background: transparent; color: #7fa8d0; border: 1px solid rgba(100,190,255,0.25); padding: 9px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+
+  .input {
+    width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(100,190,255,0.3);
+    border-radius: 6px; padding: 8px 10px; color: #eaf6ff; font-size: 0.8rem; outline: none;
+  }
+  .select {
+    flex: 1; background: rgba(0,0,0,0.4); border: 1px solid rgba(100,190,255,0.3);
+    border-radius: 6px; padding: 8px 6px; color: #eaf6ff; font-size: 0.8rem;
+  }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(2,4,10,0.85); display: none;
+    align-items: center; justify-content: center; z-index: 40; padding: 16px;
+  }
+  .overlay.show { display: flex; }
+  .sys-box {
+    border: 1px solid #6fd0ff; background: linear-gradient(160deg, rgba(15,30,55,0.95), rgba(5,10,20,0.98));
+    border-radius: 12px; padding: 26px 30px; text-align: center; max-width: 300px;
+    box-shadow: 0 0 30px rgba(100,200,255,0.5);
+  }
+  .overlay-tag { font-family: 'Orbitron', 'Consolas', monospace; color: #7fd8ff; font-size: 0.7rem; letter-spacing: 3px; margin-bottom: 8px; }
+  .overlay-title { font-family: 'Orbitron', 'Consolas', monospace; color: #fff; font-size: 1.15rem; margin: 0 0 10px; text-shadow: 0 0 10px rgba(100,200,255,0.8); }
+  .overlay-body { font-size: 0.8rem; color: #cdeeff; margin: 4px 0; line-height: 1.7; }
+
+  .offline-note {
+    width: 100%; max-width: 480px; background: rgba(80,220,130,0.08); border: 1px solid rgba(80,220,130,0.3);
+    color: #a9e8c0; padding: 8px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 0.72rem; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="sys-tag">⟦ النظام ⟧</div>
+  <div class="sub-tag">لوح المهام اليومية — نسخة تعمل بدون إنترنت</div>
+</div>
+
+<div class="offline-note">✅ هذا الملف يعمل بالكامل من جهازك، وبياناتك تُحفظ محليًا بهذا المتصفح فقط.</div>
+
+<div class="panel">
+  <div class="panel-title">حالة اللاعب</div>
+  <div class="row-between"><span class="dim">المستوى</span><span class="big-val" id="hub-level">1</span></div>
+  <div class="row-between"><span class="dim">الخبرة</span><span class="small-val" id="hub-exp-txt">0 / 100</span></div>
+  <div class="bar-track"><div class="bar-fill-exp" id="hub-exp-bar" style="width:0%"></div></div>
+  <div class="row-between"><span class="dim">🔥 سلسلة الأيام</span><span class="small-val" id="streak-txt">0 يوم متواصل</span></div>
+  <div class="stat-grid" id="stat-grid"></div>
+</div>
+
+<div class="panel">
+  <div class="row-between"><div class="panel-title" id="quests-title" style="margin-bottom:0; border:none; padding:0;">المهام اليومية</div></div>
+  <div id="quest-list"></div>
+  <button class="btn-add" id="show-add-btn" onclick="toggleAddForm(true)">+ أضف مهمة جديدة</button>
+  <div id="add-form" style="display:none; margin-top:8px;">
+    <input class="input" id="new-quest-name" placeholder="اسم المهمة (مثال: 20 دقيقة رياضة)">
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <select class="select" id="new-quest-cat"></select>
+      <input class="input" type="number" style="width:80px;" id="new-quest-exp" value="15" placeholder="خبرة">
+    </div>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn-glow" onclick="addQuest()">حفظ</button>
+      <button class="btn-cancel" onclick="toggleAddForm(false)">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="sys-overlay">
+  <div class="sys-box">
+    <div class="overlay-tag">تنبيه النظام</div>
+    <h3 class="overlay-title" id="overlay-title-text"></h3>
+    <p class="overlay-body" id="overlay-body-text"></p>
+    <button class="btn-glow" onclick="closeOverlay()" style="margin-top:14px;">استمرار</button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "solo-system-offline-v1";
+
+const CATEGORIES = [
+  { id: "str", label: "قوة", short: "STR", color: "#ff6b6b" },
+  { id: "vit", label: "حيوية", short: "VIT", color: "#3fdc6b" },
+  { id: "agi", label: "رشاقة", short: "AGI", color: "#7fd8ff" },
+  { id: "int", label: "ذكاء", short: "INT", color: "#c98bff" },
+  { id: "per", label: "إدراك", short: "PER", color: "#ffd166" },
+];
+
+const DEFAULT_QUESTS = [
+  { id: "q1", name: "100 تمرين ضغط", category: "str", exp: 20 },
+  { id: "q2", name: "100 تمرين بطن", category: "str", exp: 20 },
+  { id: "q3", name: "100 سكوات", category: "vit", exp: 20 },
+  { id: "q4", name: "10 كم جري أو مشي سريع", category: "agi", exp: 25 },
+  { id: "q5", name: "30 دقيقة قراءة", category: "int", exp: 15 },
+];
+
+function todayStr(){ const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+function expNeeded(level){ return 100 + (level-1)*60; }
+
+function freshState(){
+  const baseStats = {};
+  CATEGORIES.forEach(c => baseStats[c.id] = 10);
+  return {
+    quests: DEFAULT_QUESTS,
+    player: {
+      level: 1, exp: 0, stats: baseStats,
+      categoryCounts: Object.fromEntries(CATEGORIES.map(c => [c.id, 0])),
+      streak: 0, lastActiveDate: todayStr(),
+    },
+    completedToday: [],
+  };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return freshState();
+    let state = JSON.parse(raw);
+
+    const today = todayStr();
+    if (state.player.lastActiveDate !== today){
+      const questIds = state.quests.map(q => q.id);
+      const allDone = questIds.length > 0 && questIds.every(id => state.completedToday.includes(id));
+      state = {
+        ...state,
+        player: {
+          ...state.player,
+          streak: allDone ? state.player.streak + 1 : (state.completedToday.length > 0 ? state.player.streak : 0),
+          lastActiveDate: today,
+        },
+        completedToday: [],
+      };
+      saveState(state);
+    }
+    return state;
+  } catch(e){
+    console.error("Load failed, resetting:", e);
+    return freshState();
+  }
+}
+
+function saveState(state){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error("Save failed:", e); }
+}
+
+let state = loadState();
+
+function render(){
+  const { player, quests, completedToday } = state;
+  const need = expNeeded(player.level);
+
+  document.getElementById("hub-level").textContent = player.level;
+  document.getElementById("hub-exp-txt").textContent = `${player.exp} / ${need}`;
+  document.getElementById("hub-exp-bar").style.width = Math.min(100, (player.exp/need)*100) + "%";
+  document.getElementById("streak-txt").textContent = `${player.streak} يوم متواصل`;
+
+  const grid = document.getElementById("stat-grid");
+  grid.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const div = document.createElement("div");
+    div.className = "stat-chip";
+    div.style.borderColor = c.color + "55";
+    div.innerHTML = `<div class="stat-label" style="color:${c.color}">${c.short}</div>
+      <div class="stat-value">${player.stats[c.id]}</div>
+      <div class="dim-small">${c.label}</div>`;
+    grid.appendChild(div);
+  });
+
+  const allDone = quests.length > 0 && quests.every(q => completedToday.includes(q.id));
+  document.getElementById("quests-title").textContent = "المهام اليومية" + (allDone ? " — ✅ اكتملت كلها اليوم!" : "");
+
+  const list = document.getElementById("quest-list");
+  list.innerHTML = "";
+  if (quests.length === 0){
+    list.innerHTML = `<div class="dim" style="text-align:center; padding:14px 0;">ما عندك مهام بعد. أضف أول مهمة لك.</div>`;
+  }
+  quests.forEach(q => {
+    const done = completedToday.includes(q.id);
+    const cat = CATEGORIES.find(c => c.id === q.category);
+    const row = document.createElement("div");
+    row.className = "quest-row";
+    row.style.opacity = done ? "0.6" : "1";
+    row.innerHTML = `
+      <div style="display:flex; flex-direction:column;">
+        <span class="quest-name">${q.name}</span>
+        <span class="dim-small" style="color:${cat.color}">${cat.label} · +${q.exp} خبرة</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="${done ? 'btn-done' : 'btn'}" onclick="${done ? `undoQuest('${q.id}')` : `completeQuest('${q.id}')`}">${done ? 'تراجع' : 'أنجزت ✓'}</button>
+        <button class="btn-remove" onclick="removeQuest('${q.id}')">✕</button>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function completeQuest(id){
+  const quest = state.quests.find(q => q.id === id);
+  if (!quest || state.completedToday.includes(id)) return;
+
+  const player = { ...state.player, stats: {...state.player.stats}, categoryCounts: {...state.player.categoryCounts} };
+  player.exp += quest.exp;
+  player.categoryCounts[quest.category] += 1;
+
+  let leveledUp = false;
+  let need = expNeeded(player.level);
+  while (player.exp >= need){
+    player.exp -= need;
+    player.level += 1;
+    need = expNeeded(player.level);
+    leveledUp = true;
+  }
+
+  const totalCompletions = player.categoryCounts[quest.category];
+  let notif = null;
+  if (totalCompletions % 5 === 0){
+    player.stats[quest.category] += 1;
+    const catLabel = CATEGORIES.find(c => c.id === quest.category).label;
+    notif = {
+      title: leveledUp ? `🎉 ارتفع مستواك إلى ${player.level}!` : "📈 ارتفعت إحصائية!",
+      body: `${catLabel} ارتفعت إلى ${player.stats[quest.category]}.`
+    };
+  } else if (leveledUp){
+    notif = { title: `🎉 ارتفع مستواك إلى ${player.level}!`, body: "استمر، أنت تتقدم بثبات." };
+  }
+
+  state = { ...state, player, completedToday: [...state.completedToday, id] };
+  saveState(state);
+  render();
+  if (notif) showOverlay(notif.title, notif.body);
+}
+
+function undoQuest(id){
+  state = { ...state, completedToday: state.completedToday.filter(qid => qid !== id) };
+  saveState(state);
+  render();
+}
+
+function removeQuest(id){
+  state = { ...state, quests: state.quests.filter(q => q.id !== id) };
+  saveState(state);
+  render();
+}
+
+function toggleAddForm(show){
+  document.getElementById("add-form").style.display = show ? "block" : "none";
+  document.getElementById("show-add-btn").style.display = show ? "none" : "block";
+}
+
+function addQuest(){
+  const name = document.getElementById("new-quest-name").value.trim();
+  const cat = document.getElementById("new-quest-cat").value;
+  const exp = Number(document.getElementById("new-quest-exp").value) || 10;
+  if (!name) return;
+  const q = { id: "q" + Date.now(), name, category: cat, exp };
+  state = { ...state, quests: [...state.quests, q] };
+  saveState(state);
+  document.getElementById("new-quest-name").value = "";
+  document.getElementById("new-quest-exp").value = 15;
+  toggleAddForm(false);
+  render();
+}
+
+function showOverlay(title, body){
+  document.getElementById("overlay-title-text").textContent = title;
+  document.getElementById("overlay-body-text").textContent = body;
+  document.getElementById("sys-overlay").classList.add("show");
+}
+function closeOverlay(){
+  document.getElementById("sys-overlay").classList.remove("show");
+}
+
+// init category select options
+const catSelect = document.getElementById("new-quest-cat");
+CATEGORIES.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c.id; opt.textContent = c.label;
+  catSelect.appendChild(opt);
+});
+
+render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch((e) => console.error("SW registration failed:", e));
+  });
+}
+</script>
+</body>
+</html>
